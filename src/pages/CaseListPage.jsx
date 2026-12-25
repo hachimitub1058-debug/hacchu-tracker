@@ -10,7 +10,6 @@ import { ArchiveFilterTabs } from '../components/ArchiveFilterTabs'
 
 const EMPTY_MESSAGES = {
   active: '案件はまだ登録されていません',
-  archived: '施行済みの案件はありません',
   trashed: 'ゴミ箱は空です',
 }
 
@@ -30,7 +29,6 @@ export function CaseListPage() {
   const visibleCases = useMemo(() => {
     return cases.filter((c) => {
       if (tab === 'trashed') return Boolean(c.trashedAt)
-      if (tab === 'archived') return c.archived && !c.trashedAt
       return !c.archived && !c.trashedAt
     })
   }, [cases, tab])

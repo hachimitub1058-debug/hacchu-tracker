@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { onSnapshot } from 'firebase/firestore'
-import { archiveCase, caseDocRef, trashCase } from '../firebase/firestore'
+import { caseDocRef, trashCase } from '../firebase/firestore'
 import { useOrders } from '../hooks/useOrders'
 import { OrderCard } from '../components/OrderCard'
 
@@ -42,14 +42,8 @@ export function CaseDetailPage() {
           <h1>{caseItem.clientName}</h1>
           <p className="case-detail-date">{caseItem.funeralDate}</p>
           <div className="case-detail-actions">
-            <button
-              type="button"
-              onClick={() => archiveCase(caseId, !caseItem.archived)}
-            >
-              {caseItem.archived ? '施行中に戻す' : '施行済みにする'}
-            </button>
             <button type="button" className="delete-button" onClick={handleDelete}>
-              削除
+              ゴミ箱へ
             </button>
           </div>
         </header>

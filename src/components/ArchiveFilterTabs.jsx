@@ -1,6 +1,5 @@
 const TABS = [
   { key: 'active', label: '施行中' },
-  { key: 'archived', label: '施行済み' },
   { key: 'trashed', label: 'ゴミ箱' },
 ]
 

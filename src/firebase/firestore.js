@@ -66,10 +66,6 @@ export function deleteOrder(caseId, orderId) {
   return deleteDoc(orderDocRef(caseId, orderId))
 }
 
-export function archiveCase(caseId, archived) {
-  return updateDoc(caseDocRef(caseId), { archived, updatedAt: serverTimestamp() })
-}
-
 export function trashCase(caseId) {
   return updateDoc(caseDocRef(caseId), {
     trashedAt: serverTimestamp(),
