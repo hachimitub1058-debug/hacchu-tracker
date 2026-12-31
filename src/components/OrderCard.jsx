@@ -5,7 +5,7 @@ import { recalcCaseFlag } from '../utils/recalcCaseFlag'
 import { usePhotoUrl } from '../hooks/usePhotoUrl'
 import { PhotoLightbox } from './PhotoLightbox'
 import { ProgressChecklist } from './ProgressChecklist'
-import { PROGRESS_STEPS } from '../utils/categories'
+import { NO_PHOTO_CATEGORIES, PROGRESS_STEPS } from '../utils/categories'
 
 function OrderThumbnail({ photoPaths, onOpen }) {
   const { url, failed } = usePhotoUrl(photoPaths[0])
@@ -45,7 +45,7 @@ export function OrderCard({ caseId, order }) {
     await updateOrder(caseId, order.id, { [`progress.${stepId}`]: checked })
   }
 
-  const photoPaths = order.photoPaths || []
+  const photoPaths = NO_PHOTO_CATEGORIES.includes(order.category) ? [] : order.photoPaths || []
   const steps = PROGRESS_STEPS[order.category]
 
   return (

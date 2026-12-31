@@ -14,3 +14,6 @@ export const PROGRESS_STEPS = {
     { id: 'portraitReturned', label: '返却' },
   ],
 }
+
+// 写真の添付を使わないカテゴリ。画面に出さないだけで、保存済みの photoPaths は残す
+export const NO_PHOTO_CATEGORIES = ['診断書', '火葬代', '遺影写真']

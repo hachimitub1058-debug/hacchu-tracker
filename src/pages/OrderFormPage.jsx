@@ -13,7 +13,7 @@ import { deleteOrderPhoto, uploadOrderPhoto } from '../firebase/storage'
 import { PhotoUploader } from '../components/PhotoUploader'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { recalcCaseFlag } from '../utils/recalcCaseFlag'
-import { ORDER_CATEGORIES } from '../utils/categories'
+import { NO_PHOTO_CATEGORIES, ORDER_CATEGORIES } from '../utils/categories'
 
 let pendingFileSeq = 0
 
@@ -35,6 +35,7 @@ export function OrderFormPage() {
   const [submitting, setSubmitting] = useState(false)
   const [uploadErrorMessage, setUploadErrorMessage] = useState('')
   const [initialized, setInitialized] = useState(!isEdit)
+  const showPhotos = !NO_PHOTO_CATEGORIES.includes(category)
 
   useEffect(() => {
     if (isEdit && existingOrder && !initialized) {
@@ -129,7 +130,8 @@ export function OrderFormPage() {
       }
       recalcCaseFlag(caseId)
 
-      const allUploaded = await runUploads(pendingFiles)
+      // 写真欄を出さないカテゴリでは、切り替え前に選んだ写真もアップロードしない
+      const allUploaded = await runUploads(showPhotos ? pendingFiles : [])
 
       if (allUploaded) {
         navigate(`/cases/${caseId}`)
@@ -193,18 +195,20 @@ export function OrderFormPage() {
           確認済み
         </label>
 
-        <div className="photo-section">
-          <span className="photo-section-label">発注書類の写真</span>
-          <PhotoGallery
-            photoPaths={photoPaths}
-            pendingFiles={pendingFiles}
-            onDeleteExisting={handleDeleteExisting}
-            onRemovePending={handleRemovePending}
-            onRetryPending={handleRetryPending}
-          />
-          <PhotoUploader onFilesSelected={handleFilesSelected} />
-          {uploadErrorMessage && <p className="login-error">{uploadErrorMessage}</p>}
-        </div>
+        {showPhotos && (
+          <div className="photo-section">
+            <span className="photo-section-label">発注書類の写真</span>
+            <PhotoGallery
+              photoPaths={photoPaths}
+              pendingFiles={pendingFiles}
+              onDeleteExisting={handleDeleteExisting}
+              onRemovePending={handleRemovePending}
+              onRetryPending={handleRetryPending}
+            />
+            <PhotoUploader onFilesSelected={handleFilesSelected} />
+            {uploadErrorMessage && <p className="login-error">{uploadErrorMessage}</p>}
+          </div>
+        )}
 
         <div className="new-case-form-actions">
           {isEdit && (
