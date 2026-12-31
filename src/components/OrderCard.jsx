@@ -5,7 +5,7 @@ import { recalcCaseFlag } from '../utils/recalcCaseFlag'
 import { usePhotoUrl } from '../hooks/usePhotoUrl'
 import { PhotoLightbox } from './PhotoLightbox'
 import { ProgressChecklist } from './ProgressChecklist'
-import { NO_PHOTO_CATEGORIES, PROGRESS_STEPS } from '../utils/categories'
+import { NO_PHOTO_CATEGORIES, PROGRESS_STEPS, SIMPLE_CATEGORIES } from '../utils/categories'
 
 function OrderThumbnail({ photoPaths, onOpen }) {
   const { url, failed } = usePhotoUrl(photoPaths[0])
@@ -58,12 +58,14 @@ export function OrderCard({ caseId, order }) {
             {order.memo && <span className="order-card-memo">{order.memo}</span>}
           </div>
         </Link>
-        <button
-          className={order.ordered ? 'order-toggle order-toggle-done' : 'order-toggle order-toggle-pending'}
-          onClick={handleToggle}
-        >
-          {order.ordered ? '確認済み' : '未確認'}
-        </button>
+        {!SIMPLE_CATEGORIES.includes(order.category) && (
+          <button
+            className={order.ordered ? 'order-toggle order-toggle-done' : 'order-toggle order-toggle-pending'}
+            onClick={handleToggle}
+          >
+            {order.ordered ? '確認済み' : '未確認'}
+          </button>
+        )}
       </div>
 
       {steps && (

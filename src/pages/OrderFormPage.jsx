@@ -13,7 +13,7 @@ import { deleteOrderPhoto, uploadOrderPhoto } from '../firebase/storage'
 import { PhotoUploader } from '../components/PhotoUploader'
 import { PhotoGallery } from '../components/PhotoGallery'
 import { recalcCaseFlag } from '../utils/recalcCaseFlag'
-import { NO_PHOTO_CATEGORIES, ORDER_CATEGORIES } from '../utils/categories'
+import { NO_PHOTO_CATEGORIES, ORDER_CATEGORIES, SIMPLE_CATEGORIES } from '../utils/categories'
 
 let pendingFileSeq = 0
 
@@ -117,6 +117,20 @@ export function OrderFormPage() {
     await runUploads([target])
   }
 
+  async function handleCategoryChange(value) {
+    setCategory(value)
+    // 新規追加で詳細入力が不要なカテゴリは、選んだ時点で保存して一覧に戻る
+    if (orderDocExists || !SIMPLE_CATEGORIES.includes(value)) return
+    setSubmitting(true)
+    try {
+      await setOrder(caseId, draftOrderId, { category: value, memo })
+      recalcCaseFlag(caseId)
+      navigate(`/cases/${caseId}`)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     if (!category) return
@@ -168,7 +182,8 @@ export function OrderFormPage() {
           カテゴリ
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => handleCategoryChange(e.target.value)}
+            disabled={submitting}
             required
             autoFocus
           >
@@ -186,14 +201,16 @@ export function OrderFormPage() {
           メモ
           <textarea value={memo} onChange={(e) => setMemo(e.target.value)} rows={4} />
         </label>
-        <label className="order-form-checkbox">
-          <input
-            type="checkbox"
-            checked={ordered}
-            onChange={(e) => setOrdered(e.target.checked)}
-          />
-          確認済み
-        </label>
+        {!SIMPLE_CATEGORIES.includes(category) && (
+          <label className="order-form-checkbox">
+            <input
+              type="checkbox"
+              checked={ordered}
+              onChange={(e) => setOrdered(e.target.checked)}
+            />
+            確認済み
+          </label>
+        )}
 
         {showPhotos && (
           <div className="photo-section">

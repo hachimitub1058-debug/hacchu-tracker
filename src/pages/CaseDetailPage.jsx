@@ -4,6 +4,7 @@ import { onSnapshot } from 'firebase/firestore'
 import { caseDocRef, trashCase } from '../firebase/firestore'
 import { useOrders } from '../hooks/useOrders'
 import { OrderCard } from '../components/OrderCard'
+import { recalcCaseFlag } from '../utils/recalcCaseFlag'
 
 export function CaseDetailPage() {
   const { caseId } = useParams()
@@ -16,6 +17,11 @@ export function CaseDetailPage() {
       setCaseItem(snap.exists() ? { id: snap.id, ...snap.data() } : null)
     })
     return unsubscribe
+  }, [caseId])
+
+  // 保存済みの未確認件数を現在の集計ルールに合わせる
+  useEffect(() => {
+    recalcCaseFlag(caseId).catch(() => {})
   }, [caseId])
 
   const sortedOrders = [...orders].sort((a, b) => Number(a.ordered) - Number(b.ordered))

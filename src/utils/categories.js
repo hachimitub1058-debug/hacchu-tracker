@@ -15,5 +15,8 @@ export const PROGRESS_STEPS = {
   ],
 }
 
+// 未確認／確認済みの区別を使わず、カテゴリを選ぶだけで追加するカテゴリ
+export const SIMPLE_CATEGORIES = ['診断書', '火葬代', '遺影写真']
+
 // 写真の添付を使わないカテゴリ。画面に出さないだけで、保存済みの photoPaths は残す
 export const NO_PHOTO_CATEGORIES = ['診断書', '火葬代', '遺影写真']
