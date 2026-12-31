@@ -1,11 +1,11 @@
 /* 端末がダークモードでも、常に明るい配色で表示する */
 :root {
   color-scheme: light;
-  --color-bg: #f2f7fc;
+  --color-bg: #faf6ec;
   --color-surface: #ffffff;
-  --color-text: #1f2933;
-  --color-text-muted: #4b5866;
-  --color-border: #cfdbe8;
+  --color-text: #2a2620;
+  --color-text-muted: #504a42;
+  --color-border: #e0d8c8;
   --color-accent: #1d66ad;
   --color-amber-bg: #fdf1de;
   --color-amber-text: #8a5a08;
