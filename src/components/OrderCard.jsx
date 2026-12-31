@@ -4,6 +4,8 @@ import { updateOrder } from '../firebase/firestore'
 import { recalcCaseFlag } from '../utils/recalcCaseFlag'
 import { usePhotoUrl } from '../hooks/usePhotoUrl'
 import { PhotoLightbox } from './PhotoLightbox'
+import { ProgressChecklist } from './ProgressChecklist'
+import { PROGRESS_STEPS } from '../utils/categories'
 
 function OrderThumbnail({ photoPaths, onOpen }) {
   const { url, failed } = usePhotoUrl(photoPaths[0])
@@ -38,23 +40,35 @@ export function OrderCard({ caseId, order }) {
     recalcCaseFlag(caseId)
   }
 
+  async function handleStepChange(stepId, checked) {
+    // ドット区切りのパスで更新し、他のステップのチェックを上書きしない
+    await updateOrder(caseId, order.id, { [`progress.${stepId}`]: checked })
+  }
+
   const photoPaths = order.photoPaths || []
+  const steps = PROGRESS_STEPS[order.category]
 
   return (
     <div className="order-card">
-      <Link to={`/cases/${caseId}/orders/${order.id}`} className="order-card-link">
-        <OrderThumbnail photoPaths={photoPaths} onOpen={() => setLightboxOpen(true)} />
-        <div className="order-card-text">
-          <span className="order-card-category">{order.category || '（カテゴリ未入力）'}</span>
-          {order.memo && <span className="order-card-memo">{order.memo}</span>}
-        </div>
-      </Link>
-      <button
-        className={order.ordered ? 'order-toggle order-toggle-done' : 'order-toggle order-toggle-pending'}
-        onClick={handleToggle}
-      >
-        {order.ordered ? '確認済み' : '未確認'}
-      </button>
+      <div className="order-card-row">
+        <Link to={`/cases/${caseId}/orders/${order.id}`} className="order-card-link">
+          <OrderThumbnail photoPaths={photoPaths} onOpen={() => setLightboxOpen(true)} />
+          <div className="order-card-text">
+            <span className="order-card-category">{order.category || '（カテゴリ未入力）'}</span>
+            {order.memo && <span className="order-card-memo">{order.memo}</span>}
+          </div>
+        </Link>
+        <button
+          className={order.ordered ? 'order-toggle order-toggle-done' : 'order-toggle order-toggle-pending'}
+          onClick={handleToggle}
+        >
+          {order.ordered ? '確認済み' : '未確認'}
+        </button>
+      </div>
+
+      {steps && (
+        <ProgressChecklist steps={steps} progress={order.progress} onChange={handleStepChange} />
+      )}
 
       {lightboxOpen && (
         <PhotoLightbox
